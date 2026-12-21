@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProduct, products, reviews } from '../data/catalog.js'
-import Packet from '../components/Packet.jsx'
+import ProductModel from '../components/pack3d/index.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Button, Heat, Stars } from '../components/bits.jsx'
 import { rupees } from '../lib/format.js'
@@ -23,8 +23,9 @@ export default function Product() {
   return (
     <div>
       <section className="mx-auto grid max-w-7xl gap-10 px-5 py-10 md:grid-cols-2 md:py-16">
-        <div className="flex items-center justify-center rounded-[2.5rem] py-16 md:sticky md:top-24 md:self-start" style={{ background: product.colour + '2a' }}>
-          <Packet key={variant.sku} product={product} size={variant.label} className="w-[58%] drop-shadow-2xl transition" />
+        <div className="relative rounded-[2.5rem] md:sticky md:top-24 md:self-start" style={{ background: product.colour + '2a' }}>
+          <ProductModel product={product} size={variant.label} className="aspect-square w-full" fallbackClassName="w-[58%] drop-shadow-2xl" />
+          <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 text-[11px] uppercase tracking-[0.25em] text-ink/50">Drag to turn · 3D</p>
         </div>
 
         <div>

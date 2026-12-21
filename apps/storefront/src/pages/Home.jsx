@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { products, recipes, reviews } from '../data/catalog.js'
 import Packet from '../components/Packet.jsx'
+import ProductModel from '../components/pack3d/index.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Button, Marquee, Stars } from '../components/bits.jsx'
 import { useReveal } from '../lib/useReveal.js'
@@ -30,10 +31,10 @@ export default function Home() {
             </div>
           </div>
           <div className="relative flex justify-center">
-            <div className="absolute inset-0 m-auto aspect-square w-[85%] rounded-full bg-haldi" />
-            <div className="absolute inset-0 m-auto aspect-square w-[85%] animate-[spin_40s_linear_infinite] rounded-full border-2 border-dashed border-ink/20" />
-            <Packet product={hero} size="500 g" className="relative w-[58%] -rotate-6 drop-shadow-2xl" />
-            <Packet product={products[1]} size="200 g" className="absolute bottom-0 right-[6%] w-[30%] rotate-12 drop-shadow-xl" />
+            <div className="absolute inset-0 m-auto aspect-square w-[85%] rounded-full bg-mirch" />
+            <div className="absolute inset-0 m-auto aspect-square w-[85%] animate-[spin_40s_linear_infinite] rounded-full border-2 border-dashed border-cream/40" />
+            <ProductModel product={hero} size="500 g" className="relative aspect-square w-full" fallbackClassName="w-[58%] -rotate-6 drop-shadow-2xl" />
+            <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] uppercase tracking-[0.25em] text-ink/50">Drag to turn</p>
           </div>
         </div>
       </section>

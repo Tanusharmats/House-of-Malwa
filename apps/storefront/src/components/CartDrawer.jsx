@@ -17,7 +17,7 @@ export default function CartDrawer() {
   }, [cart.open])
 
   return (
-    <div className={`fixed inset-0 z-50 ${cart.open ? '' : 'pointer-events-none'}`} aria-hidden={!cart.open}>
+    <div className={`fixed inset-0 z-50 transition-[visibility] duration-500 ${cart.open ? '' : 'pointer-events-none invisible'}`} aria-hidden={!cart.open}>
       <div
         onClick={() => cart.setOpen(false)}
         className={`absolute inset-0 bg-ink/50 transition-opacity duration-300 ${cart.open ? 'opacity-100' : 'opacity-0'}`}
