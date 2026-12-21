@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@import "@fontsource/fraunces/400.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/400-italic.css";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --color-cream: #f6eedc;
+  --color-paper: #fbf6ea;
+  --color-ink: #1f1a15;
+  --color-haldi: #e3a21a;
+  --color-mirch: #b3261e;
+  --color-leaf: #3f5b2a;
+  --color-clay: #c46a3a;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --animate-marquee: marquee 28s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-cream text-ink font-sans antialiased; }
+::selection { background: var(--color-haldi); color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
