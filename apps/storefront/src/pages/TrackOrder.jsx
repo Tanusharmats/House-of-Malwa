@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { getOrder, orderProgress } from '../lib/orders.js'
+import { useDb, ORDER_STATUSES, statusLabel } from '../lib/db.js'
 import { rupees } from '../lib/format.js'
 import { Button } from '../components/bits.jsx'
 
@@ -9,6 +9,8 @@ export default function TrackOrder() {
   const [error, setError] = useState('')
   const orderNo = params.get('order') || ''
   const phone = params.get('phone') || ''
+  const orders = useDb((s) => s.orders)
+  const getOrder = (no) => orders.find((o) => o.orderNo === no?.trim().toUpperCase())
   const order = orderNo && getOrder(orderNo)
   const valid = order && order.customer.phone === phone
 
@@ -46,23 +48,32 @@ export default function TrackOrder() {
               <p className="font-display text-3xl">{rupees(order.total)}</p>
             </div>
           </div>
+          {order.courier && <p className="mt-4 text-sm text-ink/60">Courier: {order.courier} · AWB {order.awb}</p>}
           <ol className="mt-10 space-y-0">
-            {orderProgress(order).map((s, i, all) => (
-              <li key={s.label} className="relative flex gap-5 pb-8 last:pb-0">
+            {timeline(order).map((s, i, all) => (
+              <li key={s.id} className="relative flex gap-5 pb-8 last:pb-0">
                 {i < all.length - 1 && <span className={`absolute left-[11px] top-6 h-full w-0.5 ${all[i + 1].done ? 'bg-leaf' : 'bg-ink/15'}`} />}
-                <span className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${s.done ? 'bg-leaf text-cream' : 'bg-cream ring-2 ring-ink/20'}`}>
-                  {s.done ? '✓' : ''}
+                <span className={`relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${s.done ? (s.bad ? 'bg-mirch text-cream' : 'bg-leaf text-cream') : 'bg-cream ring-2 ring-ink/20'}`}>
+                  {s.done ? (s.bad ? '!' : '✓') : ''}
                 </span>
                 <div>
                   <p className={`font-semibold ${s.done ? '' : 'text-ink/40'}`}>{s.label}</p>
-                  {s.at && <p className="text-sm text-ink/50">{s.at.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
+                  {s.at && <p className="text-sm text-ink/50">{new Date(s.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>}
                 </div>
               </li>
             ))}
           </ol>
-          <p className="mt-8 text-xs text-ink/50">Demo: the status moves one step every two minutes. In production, courier updates drive this timeline.</p>
+          <p className="mt-8 text-xs text-ink/50">Demo: the store team moves this order along from the admin panel (/admin). In production, courier updates also drive it.</p>
         </section>
       )}
     </div>
   )
+}
+
+function timeline(order) {
+  const at = (id) => order.history.find((h) => h.status === id)?.at
+  if (order.status === 'cancelled' || order.status === 'refunded') {
+    return [...order.history.map((h) => ({ id: h.status, label: statusLabel(h.status), at: h.at, done: true, bad: h.status === 'cancelled' || h.status === 'refunded' }))]
+  }
+  return ORDER_STATUSES.map((st) => ({ id: st.id, label: st.label, at: at(st.id), done: !!at(st.id) }))
 }

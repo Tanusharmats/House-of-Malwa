@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
-import { recipes, getProduct } from '../data/catalog.js'
+import { recipes } from '../data/catalog.js'
+import { useProducts } from '../lib/db.js'
 import Packet from '../components/Packet.jsx'
 import { Button } from '../components/bits.jsx'
 import { useCart } from '../lib/cart.jsx'
@@ -9,6 +10,8 @@ export default function Recipe() {
   const { slug } = useParams()
   const r = recipes.find((x) => x.slug === slug)
   const cart = useCart()
+  const products = useProducts()
+  const getProduct = (s) => products.find((p) => p.slug === s)
   if (!r) return <NotFound />
   const p = getProduct(r.uses)
   return (

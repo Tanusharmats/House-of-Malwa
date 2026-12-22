@@ -1,5 +1,5 @@
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Shop from './pages/Shop.jsx'
@@ -14,6 +14,8 @@ import OrderConfirmed from './pages/OrderConfirmed.jsx'
 import TrackOrder from './pages/TrackOrder.jsx'
 import NotFound from './pages/NotFound.jsx'
 
+const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
+
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
@@ -25,6 +27,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
+        <Route path="admin/*" element={<Suspense fallback={<div className="p-10 text-center">Loading admin…</div>}><AdminApp /></Suspense>} />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="shop" element={<Shop />} />

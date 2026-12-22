@@ -1,6 +1,7 @@
-import { faqs } from '../data/catalog.js'
+import { useDb } from '../lib/db.js'
 
 export default function Faq() {
+  const faqs = useDb((s) => s.faqs)
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
       <h1 className="font-display text-5xl md:text-7xl">FAQ</h1>

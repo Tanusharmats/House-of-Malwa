@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
-import { recipes, getProduct } from '../data/catalog.js'
+import { recipes } from '../data/catalog.js'
+import { useProducts } from '../lib/db.js'
 
 export default function Recipes() {
+  const products = useProducts()
+  const getProduct = (s) => products.find((p) => p.slug === s)
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
       <h1 className="font-display text-5xl md:text-7xl">Recipes</h1>

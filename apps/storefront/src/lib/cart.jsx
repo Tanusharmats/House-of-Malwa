@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { getProduct, FREE_SHIPPING_PAISE, SHIPPING_PAISE, GST_RATE } from '../data/catalog.js'
+import { useProducts, useSettings } from './db.js'
 
 // Demo cart kept in localStorage. In production this calls the Cart service (Redis-backed).
 const CartContext = createContext(null)
@@ -10,20 +10,22 @@ export function CartProvider({ children }) {
     try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] }
   })
   const [open, setOpen] = useState(false)
+  const products = useProducts()
+  const settings = useSettings()
 
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(items)) }, [items])
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(items)) } catch { /* storage blocked */ } }, [items])
 
   const api = useMemo(() => {
     const lines = items
       .map((i) => {
-        const product = getProduct(i.slug)
+        const product = products.find((p) => p.slug === i.slug && p.status === 'active')
         const variant = product?.variants.find((v) => v.sku === i.sku)
         return product && variant ? { ...i, product, variant, total: variant.price * i.qty } : null
       })
       .filter(Boolean)
     const subtotal = lines.reduce((s, l) => s + l.total, 0)
-    const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_PAISE ? 0 : SHIPPING_PAISE
-    const gstIncluded = Math.round(subtotal - subtotal / (1 + GST_RATE))
+    const shipping = subtotal === 0 || subtotal >= settings.freeShippingPaise ? 0 : settings.shippingPaise
+    const gstIncluded = Math.round(subtotal - subtotal / (1 + settings.gstRate))
     const count = lines.reduce((s, l) => s + l.qty, 0)
 
     const setQty = (slug, sku, qty) =>
@@ -48,9 +50,10 @@ export function CartProvider({ children }) {
       setQty,
       remove: (slug, sku) => setQty(slug, sku, 0),
       clear: () => setItems([]),
-      toFreeShipping: Math.max(0, FREE_SHIPPING_PAISE - subtotal),
+      toFreeShipping: Math.max(0, settings.freeShippingPaise - subtotal),
+      gstRate: settings.gstRate,
     }
-  }, [items, open])
+  }, [items, open, products, settings])
 
   return <CartContext.Provider value={api}>{children}</CartContext.Provider>
 }

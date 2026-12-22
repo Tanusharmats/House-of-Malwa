@@ -1,11 +1,11 @@
 import { Link, useParams } from 'react-router-dom'
-import { getOrder } from '../lib/orders.js'
+import { useDb } from '../lib/db.js'
 import { rupees } from '../lib/format.js'
 import { Button } from '../components/bits.jsx'
 
 export default function OrderConfirmed() {
   const { orderNo } = useParams()
-  const order = getOrder(orderNo)
+  const order = useDb((s) => s.orders.find((o) => o.orderNo === orderNo))
   if (!order) return <div className="px-5 py-24 text-center font-display text-4xl">Order not found</div>
   return (
     <div className="mx-auto max-w-2xl px-5 py-16 text-center md:py-24">

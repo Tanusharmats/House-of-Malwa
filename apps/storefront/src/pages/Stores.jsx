@@ -1,6 +1,7 @@
-import { stores } from '../data/catalog.js'
+import { useDb } from '../lib/db.js'
 
 export default function Stores() {
+  const stores = useDb((s) => s.stores)
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
       <h1 className="font-display text-5xl md:text-7xl">Find us</h1>

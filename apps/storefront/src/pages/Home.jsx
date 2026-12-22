@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { products, recipes, reviews } from '../data/catalog.js'
+import { recipes } from '../data/catalog.js'
+import { activeProducts, useContent, useDb, useProducts } from '../lib/db.js'
 import Packet from '../components/Packet.jsx'
 import ProductModel from '../components/pack3d/index.jsx'
 import ProductCard from '../components/ProductCard.jsx'
@@ -11,20 +12,23 @@ import { rupees } from '../lib/format.js'
 export default function Home() {
   const ref = useReveal()
   const cart = useCart()
-  const hero = products[0]
+  const content = useContent()
+  const products = activeProducts(useProducts())
+  const allReviews = useDb((s) => s.reviews)
+  const reviews = allReviews.filter((r) => r.status === 'approved' && r.rating >= 4).slice(0, 3)
+  const hero = products.find((p) => p.slug === content.heroProduct) || products[0]
+  if (!hero) return null
   return (
     <div ref={ref}>
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-10 md:grid-cols-2 md:pb-24 md:pt-16">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-mirch">From Ratlam, Madhya Pradesh</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-mirch">{content.heroKicker}</p>
             <h1 className="mt-4 font-display text-[clamp(3.2rem,9vw,7.5rem)] leading-[0.9] tracking-tight">
-              Sev is <em className="text-mirch">back.</em>
+              {content.heroTitle} <em className="text-mirch">{content.heroAccent}</em>
             </h1>
-            <p className="mt-6 max-w-md text-lg text-ink/70">
-              Clove, black pepper and besan, pressed and fried the Ratlami way. Crisp enough to hear, spiced enough to remember.
-            </p>
+            <p className="mt-6 max-w-md text-lg text-ink/70">{content.heroText}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button as={Link} to="/shop">Shop sev</Button>
               <Button as={Link} to="/our-story" variant="outline">Our story</Button>
@@ -125,7 +129,7 @@ export default function Home() {
         <h2 className="reveal font-display text-4xl md:text-6xl">What Malwa misses</h2>
         <div className="mt-12 grid gap-6 md:grid-cols-3">
           {reviews.map((r) => (
-            <figure key={r.name} className="reveal rounded-3xl border border-ink/15 p-8">
+            <figure key={r.id} className="reveal rounded-3xl border border-ink/15 p-8">
               <Stars value={r.rating} />
               <blockquote className="mt-4 font-display text-2xl leading-snug">“{r.text}”</blockquote>
               <figcaption className="mt-6 text-sm text-ink/60">{r.name}, {r.city}</figcaption>

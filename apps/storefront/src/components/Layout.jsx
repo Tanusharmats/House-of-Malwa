@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cart.jsx'
 import CartDrawer from './CartDrawer.jsx'
 import { Marquee } from './bits.jsx'
+import { useContent, useSettings } from '../lib/db.js'
 
 const nav = [
   ['/shop', 'Shop'],
@@ -17,11 +18,12 @@ export default function Layout() {
   const [menu, setMenu] = useState(false)
   const { pathname } = useLocation()
   const dark = pathname === '/'
+  const content = useContent()
 
   return (
     <div className="flex min-h-screen flex-col">
       <div className="bg-ink py-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-cream">
-        <Marquee items={['Free shipping over ₹499', 'Made in Ratlam, Madhya Pradesh', 'Fried fresh, packed sealed', 'Ships across India', 'Demo store: no real orders']} />
+        <Marquee key={content.announcements.join('|')} items={content.announcements} />
       </div>
       <header className={`sticky top-0 z-40 border-b border-ink/10 backdrop-blur ${dark ? 'bg-cream/85' : 'bg-cream/90'}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
@@ -63,6 +65,7 @@ export default function Layout() {
 
 function Footer() {
   const [done, setDone] = useState(false)
+  const settings = useSettings()
   return (
     <footer className="bg-ink text-cream">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -81,13 +84,13 @@ function Footer() {
         </div>
         <FooterCol title="Shop" links={[['/shop', 'All products'], ['/shop?category=classic', 'Classic'], ['/shop?category=spicy', 'Spicy'], ['/shop?category=gift', 'Gift boxes']]} />
         <FooterCol title="Eat" links={[['/recipes', 'Recipes'], ['/recipes/indori-poha', 'Indori Poha'], ['/recipes/sev-tamatar', 'Sev Tamatar']]} />
-        <FooterCol title="Help" links={[['/track-order', 'Track order'], ['/faq', 'FAQ'], ['/stores', 'Find us'], ['/our-story', 'Our story']]} />
+        <FooterCol title="Help" links={[['/track-order', 'Track order'], ['/faq', 'FAQ'], ['/stores', 'Find us'], ['/our-story', 'Our story'], ['/admin', 'Admin']]} />
       </div>
       <div className="overflow-hidden border-t border-cream/10">
         <p className="whitespace-nowrap py-6 text-center font-display text-[18vw] leading-none text-cream/5 select-none" aria-hidden>Ratlami Sev</p>
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 pb-8 text-xs text-cream/50 md:flex-row md:justify-between">
-        <p>© {new Date().getFullYear()} House of Malwa, Ratlam, Madhya Pradesh. FSSAI Lic. No. to be added.</p>
+        <p>© {new Date().getFullYear()} House of Malwa, Ratlam, Madhya Pradesh. FSSAI Lic. No. {settings.fssai || 'to be added'}.</p>
         <p>Demo storefront. Orders and payments are simulated.</p>
       </div>
     </footer>

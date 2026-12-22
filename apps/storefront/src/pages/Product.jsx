@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getProduct, products, reviews } from '../data/catalog.js'
+import { activeProducts, useDb, useProducts } from '../lib/db.js'
 import ProductModel from '../components/pack3d/index.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { Button, Heat, Stars } from '../components/bits.jsx'
@@ -10,7 +10,10 @@ import NotFound from './NotFound.jsx'
 
 export default function Product() {
   const { slug } = useParams()
-  const product = getProduct(slug)
+  const products = activeProducts(useProducts())
+  const product = products.find((p) => p.slug === slug)
+  const allReviews = useDb((s) => s.reviews)
+  const reviews = allReviews.filter((r) => r.productSlug === slug && r.status === 'approved')
   const cart = useCart()
   const [sku, setSku] = useState(null)
   const [qty, setQty] = useState(1)
@@ -91,7 +94,7 @@ export default function Product() {
         <h2 className="font-display text-4xl">Reviews</h2>
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {reviews.map((r) => (
-            <figure key={r.name} className="rounded-3xl bg-paper p-6 ring-1 ring-ink/10">
+            <figure key={r.id} className="rounded-3xl bg-paper p-6 ring-1 ring-ink/10">
               <Stars value={r.rating} />
               <blockquote className="mt-3">{r.text}</blockquote>
               <figcaption className="mt-4 text-sm text-ink/60">{r.name}, {r.city} · Verified buyer</figcaption>

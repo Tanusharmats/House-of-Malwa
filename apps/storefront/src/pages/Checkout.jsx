@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../lib/cart.jsx'
-import { createOrder } from '../lib/orders.js'
+import { createOrder } from '../lib/db.js'
 import { rupees } from '../lib/format.js'
 import { Button } from '../components/bits.jsx'
 
@@ -89,7 +89,7 @@ export default function Checkout() {
           <div className="mt-4 space-y-2 border-t border-ink/10 pt-4 text-sm">
             <div className="flex justify-between"><span>Subtotal</span><span>{rupees(cart.subtotal)}</span></div>
             <div className="flex justify-between"><span>Shipping</span><span>{cart.shipping ? rupees(cart.shipping) : 'Free'}</span></div>
-            <div className="flex justify-between text-ink/60"><span>Includes GST (5%)</span><span>{rupees(cart.gstIncluded)}</span></div>
+            <div className="flex justify-between text-ink/60"><span>Includes GST ({Math.round(cart.gstRate * 100)}%)</span><span>{rupees(cart.gstIncluded)}</span></div>
             <div className="flex justify-between pt-2 font-display text-2xl"><span>Total</span><span>{rupees(cart.total)}</span></div>
           </div>
           <Button className="mt-6 w-full" disabled={paying}>{paying ? 'Processing payment…' : `Pay ${rupees(cart.total)}`}</Button>

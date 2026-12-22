@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { categories, products } from '../data/catalog.js'
+import { activeProducts, useCategories, useProducts, useSettings } from '../lib/db.js'
 import ProductCard from '../components/ProductCard.jsx'
+import { rupees } from '../lib/format.js'
 
 const sorts = {
   featured: () => 0,
@@ -16,6 +17,9 @@ export default function Shop() {
   const category = params.get('category') || 'all'
   const q = params.get('q') || ''
   const sort = params.get('sort') || 'featured'
+  const all = useProducts()
+  const categories = useCategories()
+  const settings = useSettings()
 
   const set = (key, value) => {
     const next = new URLSearchParams(params)
@@ -25,16 +29,16 @@ export default function Shop() {
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase()
-    return products
+    return activeProducts(all)
       .filter((p) => category === 'all' || p.category === category)
       .filter((p) => !term || (p.name + p.short + p.ingredients).toLowerCase().includes(term))
       .sort(sorts[sort] || sorts.featured)
-  }, [category, q, sort])
+  }, [category, q, sort, all])
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 md:py-16">
       <h1 className="font-display text-5xl md:text-7xl">Shop</h1>
-      <p className="mt-3 max-w-xl text-ink/70">Every flavour comes in 200 g, 500 g and 1 kg packs. Free shipping over ₹499.</p>
+      <p className="mt-3 max-w-xl text-ink/70">Every flavour comes in 200 g, 500 g and 1 kg packs. Free shipping over {rupees(settings.freeShippingPaise)}.</p>
 
       <div className="mt-10 flex flex-col gap-4 border-y border-ink/10 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap gap-2">

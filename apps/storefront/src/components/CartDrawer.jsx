@@ -75,7 +75,7 @@ export default function CartDrawer() {
               <div className="flex justify-between text-sm"><span>Subtotal</span><span>{rupees(cart.subtotal)}</span></div>
               <div className="flex justify-between text-sm"><span>Shipping</span><span>{cart.shipping ? rupees(cart.shipping) : 'Free'}</span></div>
               <div className="flex justify-between font-display text-xl"><span>Total</span><span>{rupees(cart.total)}</span></div>
-              <p className="text-xs text-ink/50">Prices include 5% GST.</p>
+              <p className="text-xs text-ink/50">Prices include {Math.round(cart.gstRate * 100)}% GST.</p>
               <Button className="w-full" onClick={() => { cart.setOpen(false); navigate('/checkout') }}>Checkout</Button>
             </footer>
           </>
